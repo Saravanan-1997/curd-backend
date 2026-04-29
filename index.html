@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Property CRUD</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+        table, th, td { border: 1px solid black; padding: 10px; }
+        input { margin: 5px; padding: 5px; }
+        button { padding: 5px 10px; }
+    </style>
+</head>
+<body>
+
+<h2>Add Property</h2>
+
+<input type="hidden" id="propertyId">
+
+<input type="text" id="title" placeholder="Title">
+<input type="text" id="description" placeholder="Description">
+<input type="number" id="price" placeholder="Price">
+<input type="text" id="location" placeholder="Location">
+
+<button onclick="saveProperty()">Save</button>
+
+<h2>Property List</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Price</th>
+            <th>Location</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+
+const API_URL = "http://127.0.0.1:8000/api/properties/";
+
+// 🔹 Load data
+function loadData() {
+    fetch(API_URL)
+    .then(res => res.json())
+    .then(data => {
+        let table = "";
+        data.forEach(item => {
+            table += `
+                <tr>
+                    <td>${item.id}</td>
+                    <td>${item.title}</td>
+                    <td>${item.price}</td>
+                    <td>${item.location}</td>
+                    <td>
+                        <button onclick="editProperty(${item.id}, '${item.title}', '${item.description}', ${item.price}, '${item.location}')">Edit</button>
+                        <button onclick="deleteProperty(${item.id})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+        document.getElementById("tableBody").innerHTML = table;
+    });
+}
+
+// 🔹 Save (Create or Update)
+function saveProperty() {
+    const id = document.getElementById("propertyId").value;
+
+    const data = {
+        title: document.getElementById("title").value,
+        description: document.getElementById("description").value,
+        price: document.getElementById("price").value,
+        location: document.getElementById("location").value
+    };
+
+    // 🔸 UPDATE
+    if (id) {
+        fetch(API_URL + id + "/", {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        })
+        .then(() => {
+            alert("Updated successfully");
+            clearForm();
+            loadData();
+        });
+    }
+    // 🔸 CREATE
+    else {
+        fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        })
+        .then(() => {
+            alert("Added successfully");
+            clearForm();
+            loadData();
+        });
+    }
+}
+
+// 🔹 Edit (Fill form)
+function editProperty(id, title, description, price, location) {
+    document.getElementById("propertyId").value = id;
+    document.getElementById("title").value = title;
+    document.getElementById("description").value = description;
+    document.getElementById("price").value = price;
+    document.getElementById("location").value = location;
+}
+
+// 🔹 Delete
+function deleteProperty(id) {
+    fetch(API_URL + id + "/", {
+        method: "DELETE"
+    })
+    .then(() => {
+        alert("Deleted successfully");
+        loadData();
+    });
+}
+
+// 🔹 Clear form
+function clearForm() {
+    document.getElementById("propertyId").value = "";
+    document.getElementById("title").value = "";
+    document.getElementById("description").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("location").value = "";
+}
+
+// Load data
+loadData();
+
+</script>
+
+</body>
+</html>
